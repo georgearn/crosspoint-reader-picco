@@ -36,6 +36,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # gh picks the "upstream" remote over origin when both exist, so pin
+  # every gh call to this fork.
+  GH_REPO: ${{ github.repository }}
   UPSTREAM_URL: https://github.com/crosspoint-reader/crosspoint-reader.git
   UPSTREAM_BRANCH: develop
   TARGET_BRANCH: develop
@@ -130,6 +133,7 @@ jobs:
         run: CROSSPOINT_RC_HASH="$(git rev-parse --short=7 HEAD)" pio run -e "$PIO_ENV"
 
       - name: Push the merge
+        id: push
         if: steps.merge.outputs.changed == 'true'
         env:
           REPORT: ${{ runner.temp }}/sync-report.md
@@ -173,14 +177,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPORT: ${{ runner.temp }}/sync-report.md
           MERGED: ${{ steps.merge.outputs.merged }}
+          PUSHED: ${{ steps.push.outcome == 'success' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           branch=upstream-sync/failed
-          if [ -n "$MERGED" ]; then
-            git push --force origin "$MERGED:refs/heads/$branch" || MERGED=
+          if [ "$PUSHED" = true ]; then
+            MERGED=
+            status="The merge reached \`$TARGET_BRANCH\`, but publishing the release candidate failed."
+          else
+            status="The upstream sync failed, so \`$TARGET_BRANCH\` was not changed."
+            if [ -n "$MERGED" ]; then
+              git push --force origin "$MERGED:refs/heads/$branch" || MERGED=
+            fi
           fi
           {
-            echo "The upstream sync failed, so \`$TARGET_BRANCH\` was not changed."
+            echo "$status"
             echo
             echo "Run: $RUN_URL"
             if [ -n "$MERGED" ]; then

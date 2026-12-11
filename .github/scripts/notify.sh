@@ -7,6 +7,8 @@
 # Usage: notify.sh TITLE BODY_FILE   (needs GH_TOKEN, issues: write)
 # NOTIFY_MODE=edit replaces an open issue's body instead of commenting.
 set -euo pipefail
+# Never let gh fall back to the "upstream" remote.
+export GH_REPO="${GH_REPO:-$GITHUB_REPOSITORY}"
 
 title=$1
 body=$2
