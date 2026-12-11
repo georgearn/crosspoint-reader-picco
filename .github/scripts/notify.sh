@@ -7,6 +7,8 @@
 # Usage: notify.sh TITLE BODY_FILE   (needs GH_TOKEN, issues: write)
 # NOTIFY_MODE=edit replaces an open issue's body instead of commenting.
 set -euo pipefail
+# Never let gh fall back to the "upstream" remote.
+export GH_REPO="${GH_REPO:-$GITHUB_REPOSITORY}"
 
 title=$1
 body=$2
@@ -17,14 +19,14 @@ if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_issues)" != true ]; then
   exit 1
 fi
 
-number=$(gh issue list --state open --search "\"$title\" in:title" \
+number=$(gh issue list --repo "$GH_REPO" --state open --search "\"$title\" in:title" \
   --json number --jq '.[0].number // empty')
 if [ -n "$number" ] && [ "${NOTIFY_MODE:-comment}" = edit ]; then
-  gh issue edit "$number" --body-file "$body"
+  gh issue edit "$number" --repo "$GH_REPO" --body-file "$body"
   echo "Updated issue #$number"
 elif [ -n "$number" ]; then
-  gh issue comment "$number" --body-file "$body"
+  gh issue comment "$number" --repo "$GH_REPO" --body-file "$body"
   echo "Commented on issue #$number"
 else
-  gh issue create --title "$title" --body-file "$body"
+  gh issue create --repo "$GH_REPO" --title "$title" --body-file "$body"
 fi
