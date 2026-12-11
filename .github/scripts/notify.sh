@@ -19,14 +19,14 @@ if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_issues)" != true ]; then
   exit 1
 fi
 
-number=$(gh issue list --state open --search "\"$title\" in:title" \
+number=$(gh issue list --repo "$GH_REPO" --state open --search "\"$title\" in:title" \
   --json number --jq '.[0].number // empty')
 if [ -n "$number" ] && [ "${NOTIFY_MODE:-comment}" = edit ]; then
-  gh issue edit "$number" --body-file "$body"
+  gh issue edit "$number" --repo "$GH_REPO" --body-file "$body"
   echo "Updated issue #$number"
 elif [ -n "$number" ]; then
-  gh issue comment "$number" --body-file "$body"
+  gh issue comment "$number" --repo "$GH_REPO" --body-file "$body"
   echo "Commented on issue #$number"
 else
-  gh issue create --title "$title" --body-file "$body"
+  gh issue create --repo "$GH_REPO" --title "$title" --body-file "$body"
 fi

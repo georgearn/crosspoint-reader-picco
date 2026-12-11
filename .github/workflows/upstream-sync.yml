@@ -165,7 +165,7 @@ jobs:
           tag="v${version}-rc.$(date -u +%Y%m%d%H%M)"
           asset="crosspoint-${version}-rc-${sha}-picco.bin"
           cp ".pio/build/$PIO_ENV/firmware.bin" "$asset"
-          gh release create "$tag" "$asset" --prerelease \
+          gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" --prerelease \
             --target "$(git rev-parse HEAD)" \
             --title "Picco ${version} RC ${sha}" \
             --notes-file "$NOTES"

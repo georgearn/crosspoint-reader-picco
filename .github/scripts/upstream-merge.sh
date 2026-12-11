@@ -22,6 +22,8 @@ out=${GITHUB_OUTPUT:-/dev/null}
 theirs="upstream/$UPSTREAM_BRANCH"
 
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream "$UPSTREAM_URL"
+# Fetch only: this job must never push to the upstream project.
+git remote set-url --push upstream no-push
 git fetch --quiet --no-tags upstream "$UPSTREAM_BRANCH"
 base=$(git rev-parse HEAD)
 head=$(git rev-parse "$theirs")
