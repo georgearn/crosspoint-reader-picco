@@ -19,7 +19,7 @@ constexpr ThemeMetrics values = [] {
   ThemeMetrics v = LyraMetrics::values;
   v.homeCoverHeight = kCoverHeight;
   v.homeCoverTileHeight = kTitleBlock + kCoverHeight + 2 * kFramePad + kDotsBlock + kSubBlock;
-  v.homeMenuTopOffset = 12;
+  v.homeMenuTopOffset = 36;  // gap between the author line and the icon row
   v.menuRowHeight = kMenuRowHeight;
   v.homeRecentBooksCount = 2 * kVisibleSideCovers + 1;
   return v;
