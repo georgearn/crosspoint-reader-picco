@@ -1,6 +1,6 @@
 name: Upstream sync
 
-# Every six hours, merge crosspoint-reader/crosspoint-reader develop into
+# On a schedule, merge crosspoint-reader/crosspoint-reader develop into
 # this fork's develop. On a conflict the fork's side wins, so the Picco
 # and FB2 work stays (.github/scripts/upstream-merge.sh). The merge is
 # host-tested and built for the Picco before it is pushed. If it fails,
@@ -19,7 +19,10 @@ name: Upstream sync
 
 on:
   schedule:
-    - cron: "23 */6 * * *"
+    # Chisinau is UTC+2: 08:23, 14:23 and 20:23 on workdays, 14:23 at
+    # weekends, never at night.
+    - cron: "23 6,12,18 * * 1-5"
+    - cron: "23 12 * * 0,6"
   workflow_dispatch:
     inputs:
       force_rc:
