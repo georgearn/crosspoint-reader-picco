@@ -62,7 +62,8 @@ EPUB. The file is converted to HTML on the fly:
 - **Styling:** centred headings, right-aligned text authors, indented epigraphs, poems and quotes. These use inline
   styles, so they follow the reader's "Embedded Style" setting.
 
-Not supported yet: `.fb2.zip`, pictures inside the text (they are skipped), and genre. The Library list shows the file
+Pictures inside the text are shown, decoded from the file when a page needs them, and only top-level sections start a
+new page. Not supported yet: `.fb2.zip` and genre. The Library list shows the file
 name until a book has been opened once.
 
 ### Other changes

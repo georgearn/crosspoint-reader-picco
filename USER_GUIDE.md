@@ -2,6 +2,8 @@
 
 Welcome to the **CrossPoint** firmware. This guide outlines the hardware controls, navigation, and reading features of the device.
 
+This is the guide for the **Boox Picco build** of CrossPoint. On top of upstream CrossPoint it adds the **[Lyra Carousel](#361-display)** home-screen theme, separate **[Reader Bars](#362-reader)** (status bar, bottom bar and progress bar) and **[FB2 books](#fb2-books)**.
+
 - [CrossPoint User Guide](#crosspoint-user-guide)
   - [1. Hardware Overview](#1-hardware-overview)
     - [Button Layout](#button-layout)
@@ -46,6 +48,7 @@ Welcome to the **CrossPoint** firmware. This guide outlines the hardware control
     - [Dictionary Lookup](#dictionary-lookup)
     - [System Navigation](#system-navigation)
     - [Supported Languages](#supported-languages)
+    - [FB2 Books](#fb2-books)
   - [5. Reader Menu](#5-reader-menu)
     - [5.1 Chapter Selection](#51-chapter-selection)
     - [5.2 Bookmarks](#52-bookmarks)
@@ -113,13 +116,15 @@ The Home screen is the main entry point to the firmware. From here you can navig
 
 When saved reading progress is available, Lyra shows the percentage and a progress bar below the book title and author.
 
+With the **Lyra Carousel** theme (**Settings → Display → UI Theme**), the five most recent books are shown as a carousel. The focused book is large and centred, with its title above it and page dots, author and progress below; up to two covers on each side taper out to the screen edges. The menu is one horizontal row of icons with a label under each. Tap the focused cover to open it, tap a side cover to bring it to the centre, or swipe left and right. On the Home screen the front step buttons are labelled Left and Right. Covers are generated at a larger size, so the first visit to Home may take a moment.
+
 ### 3.2 Reading Mode
 
 See [Reading Mode](#4-reading-mode) below for more information.
 
 ### 3.3 Browse Files Screen
 
-The Browse Files screen acts as a file and folder browser. The full path to the current directory is shown at the top of the screen. File extensions are displayed alongside each filename (turn off **Show File Extensions** in **Settings → System** to give names the full row; files that differ only by extension, such as `book.epub` and `book.xtc`, then look alike), and directories are shown with brackets (e.g. `[folder-name]`). Hidden directories (those beginning with `.`) are also visible.
+The Browse Files screen acts as a file and folder browser. The full path to the current directory is shown at the top of the screen. File extensions are displayed alongside each filename (turn off **Show File Extensions** in **Settings → System** to give names the full row; files that differ only by extension, such as `book.epub` and `book.xtc`, then look alike), and directories are shown with brackets (e.g. `[folder-name]`). Hidden directories (those beginning with `.`) are also visible. Plain `.fb2` books are listed and open like EPUB books (see [FB2 Books](#fb2-books)).
 
 * **Navigate List:** Use **Left** (or **Side Up**), or **Right** (or **Side Down**) to move the selection cursor up and down through folders and books. You can also long-press these buttons to scroll a full page up or down.
 * **Open Selection:** Press **Confirm** to open a folder or start reading a selected book. Selecting a `.bmp` file will open the image viewer.
@@ -238,14 +243,7 @@ Settings are grouped into **System**, **Display**, **Reader**, **Controls**, **L
 
 - **Quick Resume on Auto-Sleep**: Whether to enable the "Quick Resume" sleep screen when the device goes to sleep due to inactivity (Display > Time to Auto-Sleep). This is useful for quickly resuming reading without waiting for the device to fully wake up and load the book. This overwrites the Sleep Screen Cover Mode when enabled.
 
-- **Status Bar**: Configure the status bar displayed while reading:
-  
-  - "None" - No status bar
-  - "No Progress" - Show status bar without reading progress
-  - "Full w/ Percentage" - Show status bar with book progress (as percentage)
-  - "Full w/ Book Bar" - Show status bar with book progress (as bar)
-  - "Book Bar Only" - Show book progress (as bar)
-  - "Full w/ Chapter Bar" - Show status bar with chapter progress (as bar)
+- **Status Bar**: The bars shown while reading are set under **Settings → Reader → Reader Bars** and **Progress Bar**; see [Reader](#362-reader).
 
 - **Hide Battery %**: Configure where to suppress the battery percentage display in the status bar; the battery icon will still be shown:
   
@@ -261,6 +259,8 @@ Settings are grouped into **System**, **Display**, **Reader**, **Controls**, **L
   - "Lyra" - The new theme for Crosspoint featuring rounded elements and menu icons
   - "Lyra Extended" - Lyra, but displays 3 books instead of 1 on the **[Home Screen](#31-home-screen)**
   - "RoundedRaff" - A rounded theme with additional visual styling
+  - "Cover Grid" - Recent books shown as a grid of covers
+  - "Lyra Carousel" - Lyra's menus with a carousel of the five most recent books and a horizontal icon menu on the **[Home Screen](#31-home-screen)**
 
 - **UI Font**: Choose the font used for menus, library titles, and other interface text. See [Menu Fonts](docs/sd-card-fonts.md#menu-fonts) for supported files and sizes.
 
@@ -316,6 +316,24 @@ Settings are grouped into **System**, **Display**, **Reader**, **Controls**, **L
   - **Black & White**: images drawn as a black-and-white dot pattern. Pages with images turn like text pages, without the extra refresh.
 
 - **Focus Reading**: Bolds the first part of each word to create visual fixation points, similar to Bionic Reading. This can help improve reading speed and focus; options are "ON" or "OFF" (default).
+
+- **Reader Bars**: The bars shown around the page in EPUB and FB2 books. Each item belongs to exactly one bar. The screen shows a live preview of the bar you are changing.
+  - **Status Bar** (always at the top):
+    - **Battery**: show the battery icon and percentage; "ON" (default) or "OFF".
+    - **Battery Position**: "Left" (default) or "Right" corner.
+    - **Clock**: "Hide", "Left" (default) or "Right". On the battery's side the clock sits next to it; on the other side it takes that corner. The clock is shown only on devices with a working real-time clock; set the time under **Settings → System → Clock**.
+    - **Status Bar Title**: "Book", "Chapter" or "Hide" (default).
+  - **Bottom Bar**:
+    - **Chapter Page Count**: in the left corner; "ON" (default) or "OFF".
+    - **Book Progress Percentage**: in the right corner; "ON" (default) or "OFF".
+    - **Bottom Bar Title**: "Book", "Chapter" or "Hide" (default), in the middle.
+  - A bar with nothing switched on is hidden and the page grows to fill its space. Changing how much space the bars take rebuilds the cached chapters once. The bookmark icon sits next to the page count, and the auto page turn and Bluetooth messages replace the bottom (or top) title while they are active.
+  - **XTC Status Bar**: XTC books keep one combined bar: "Hide" (default), "Bottom" or "Top".
+
+- **Progress Bar**: A reading progress line along a screen edge, separate from the two bars.
+  - **Progress Bar**: "Book", "Chapter" or "Hide" (default).
+  - **Progress Bar Thickness**: "Thin", "Medium" or "Thick".
+  - **Progress Bar Position**: "Bottom" (default) or "Top".
 
 #### 3.6.3 Controls
 
@@ -717,6 +735,19 @@ CrossPoint renders text using the following Unicode character blocks, enabling s
 * **Vietnamese:** Supported via extended Latin glyph coverage in the built-in reader fonts.
 
 The UI includes Arabic and Hebrew (menus use built-in fonts with presentation-form coverage). Built-in **reader** fonts do not cover Chinese, Japanese, Korean, Arabic, Indic scripts (Hindi, Bengali, Tamil, ...), Greek, Hebrew, or Farsi for book text. **CJK, Hebrew, Arabic, Indic, Greek, and other extended scripts can be enabled for reading by installing custom SD card fonts** — see [Custom Fonts (SD Card)](#38-custom-fonts-sd-card). Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam and Sinhala text is fully shaped (conjuncts, reph and vowel-sign placement) with the matching `NotoSans…` or `NotoSerif…` download fonts; see [docs/sd-card-fonts.md](docs/sd-card-fonts.md#indic-scripts).
+
+### FB2 Books
+
+Plain `.fb2` files open in the same reader as EPUB books, so fonts, hyphenation, bookmarks, footnotes and progress work the same way. The file is converted on the fly:
+
+* **Encodings:** UTF-8, UTF-16, windows-1251, windows-1252, KOI8-R, KOI8-U, ISO-8859-5 and CP866. Files with no encoding declaration, or one that says UTF-8 when the text is not, are detected from the text.
+* **Chapters:** the table of contents comes from the section titles. Only top-level sections start a new page. The book is split into chunks of about 24 KB, so jumping to a chapter or resuming does not convert the whole book, and footnote links across chunks still work.
+* **Cover and details:** title, author and language are read from the file. The embedded cover is used for the Home screen and sleep screen; when there is none, a `<book name>.jpg/png` or `cover.jpg/png` next to the book is used.
+* **Title page:** the series (name and number) and the annotation are shown before the first chapter.
+* **Pictures:** pictures inside the text are shown, decoded from the file when a page needs them. They follow the **Images** setting in **[Reader Settings](#362-reader)**.
+* **Styling:** centred headings, right-aligned text authors, indented epigraphs, poems and quotes. These follow the **Embedded Style** setting.
+
+Not supported yet: `.fb2.zip` archives and genres. The Library list shows the file name until a book has been opened once.
 
 ---
 
