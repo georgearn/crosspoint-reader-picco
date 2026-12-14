@@ -2,8 +2,8 @@
 # Decide whether upstream has brought enough changes for a new Picco
 # release candidate, and write its release notes.
 #
-# Counts upstream (non-merge) commits that are not in the last
-# automatic RC tag and touch the paths in .github/upstream-rc-paths.txt.
+# Counts every upstream (non-merge) commit that is not in the last
+# automatic RC tag, text and translation changes included.
 # Without an earlier RC tag, counting starts at the commit given in
 # START (the branch before this sync).
 #
@@ -18,14 +18,12 @@ out=${GITHUB_OUTPUT:-/dev/null}
 
 last=$(git tag --list 'v*-rc.*' --sort=-creatordate | head -n 1)
 since=${last:-$START}
-mapfile -t paths < <(grep -v '^[[:space:]]*\(#\|$\)' .github/upstream-rc-paths.txt)
-
-log=$(git log --no-merges --format='%h%x09%s' "$UPSTREAM_REF" "^$since" -- "${paths[@]}")
+log=$(git log --no-merges --format='%h%x09%s' "$UPSTREAM_REF" "^$since")
 count=0
 [ -z "$log" ] || count=$(printf '%s\n' "$log" | wc -l)
 echo "count=$count" >> "$out"
 echo "last=$last" >> "$out"
-echo "$count relevant upstream commit(s) since ${last:-${START:0:9}} (threshold $threshold)."
+echo "$count upstream commit(s) since ${last:-${START:0:9}} (threshold $threshold)."
 
 if [ "$count" -lt "$threshold" ] && [ "${FORCE_RC:-false}" != true ]; then
   echo "due=false" >> "$out"
@@ -49,7 +47,7 @@ other=$(printf '%s\n' "$rest" | grep -viE "$picco" || true)
 {
   echo "Automatic release candidate for the Picco, built from \`develop\`"
   echo "after merging upstream. $count upstream change(s) since"
-  echo "${last:+the last candidate, \`$last\`}${last:-the previous sync}."
+  if [ -n "$last" ]; then echo "the last candidate, \`$last\`."; else echo "the previous sync."; fi
   echo
   section "Reading and formats" "$fmt"
   section "Picco and performance" "$dev"

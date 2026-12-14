@@ -7,10 +7,9 @@ name: Upstream sync
 # develop is left alone, the merge goes to the upstream-sync/failed
 # branch and the run reports why.
 #
-# Once RC_THRESHOLD upstream changes to the Picco firmware
-# (.github/upstream-rc-paths.txt) have arrived since the last automatic
-# candidate, the build is published as a prerelease tagged
-# v<version>-rc.<UTC date and time>.
+# Once RC_THRESHOLD upstream changes of any kind (text and translations
+# included) have arrived since the last automatic candidate, the build
+# is published as a prerelease tagged v<version>-rc.<UTC date and time>.
 #
 # Optional secret SYNC_TOKEN: a token with contents and workflows write
 # access. With it, upstream changes to .github/workflows are merged too
