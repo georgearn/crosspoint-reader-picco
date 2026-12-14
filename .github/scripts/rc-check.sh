@@ -5,8 +5,7 @@
 # Counts every upstream (non-merge) commit, text and translation changes
 # included, that is not in the commit the last release candidate was
 # built from: LAST_RC_SHA (the last Compile Release Candidate build on
-# develop), else the last v*-rc.* tag, else START (the branch before
-# this sync).
+# develop), else START (the branch before this sync).
 #
 # Env: UPSTREAM_REF, START, LAST_RC_SHA, RC_THRESHOLD, FORCE_RC,
 #      RC_NOTES, GITHUB_OUTPUT.
@@ -18,12 +17,10 @@ notes=${RC_NOTES:-rc-notes.md}
 out=${GITHUB_OUTPUT:-/dev/null}
 
 last=""
+since=$START
 if [ -n "${LAST_RC_SHA:-}" ] && git cat-file -e "$LAST_RC_SHA^{commit}" 2>/dev/null; then
   last=${LAST_RC_SHA:0:7}
   since=$LAST_RC_SHA
-else
-  last=$(git tag --list 'v*-rc.*' --sort=-creatordate | head -n 1)
-  since=${last:-$START}
 fi
 log=$(git log --no-merges --format='%h%x09%s' "$UPSTREAM_REF" "^$since")
 count=0
@@ -55,7 +52,7 @@ other=$(printf '%s\n' "$rest" | grep -viE "$picco" || true)
   echo "Release candidate for the Picco, built from \`develop\` by"
   echo "Compile Release Candidate after merging upstream. $count upstream"
   echo "change(s) since"
-  if [ -n "$last" ]; then echo "the last candidate, \`$last\`."; else echo "the previous sync."; fi
+  if [ -n "$last" ]; then echo "the last candidate build, \`$last\`."; else echo "the previous sync."; fi
   echo
   section "Reading and formats" "$fmt"
   section "Picco and performance" "$dev"

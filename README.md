@@ -88,6 +88,9 @@ The easy way is to let GitHub build it:
 
 Each push to `develop` also runs **CI (build)**, which builds the Picco firmware and runs the lint and unit-test jobs.
 
+The **Upstream sync** workflow merges upstream `develop` on a schedule. Once 5 upstream changes have come in since the
+last Compile Release Candidate build on `develop`, it starts **Compile Release Candidate** on `develop` by itself.
+
 ## Flashing
 
 1. Open https://crosspointreader.com/#flash-tools in Chrome or Edge and connect the Picco over USB-C.
