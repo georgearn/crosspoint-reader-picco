@@ -8,8 +8,11 @@ name: Upstream sync
 # branch and the run reports why.
 #
 # Once RC_THRESHOLD upstream changes of any kind (text and translations
-# included) have arrived since the last automatic candidate, the build
-# is published as a prerelease tagged v<version>-rc.<UTC date and time>.
+# included) have arrived since the last release candidate, the run
+# starts the Compile Release Candidate workflow (release_candidate.yml)
+# on develop. The count starts again from the commit that workflow last
+# built on develop (a run that failed or was cancelled doesn't count, so
+# the next sync starts it again).
 #
 # Optional secret SYNC_TOKEN: a token with contents and workflows write
 # access. With it, upstream changes to .github/workflows are merged too
@@ -25,13 +28,14 @@ on:
   workflow_dispatch:
     inputs:
       force_rc:
-        description: Publish a release candidate even below the threshold
+        description: Start Compile Release Candidate even below the threshold
         type: boolean
         default: false
 
 permissions:
   contents: write
   issues: write
+  actions: write
 
 concurrency:
   group: upstream-sync
@@ -143,35 +147,51 @@ jobs:
           git push origin "HEAD:refs/heads/$TARGET_BRANCH"
           cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
 
+      # The count starts at the commit Compile Release Candidate last built on
+      # develop, counting a run still queued or in progress, but not one
+      # that failed or was cancelled.
+      - name: Find the last release candidate build
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release_candidate.yml/runs?branch=$TARGET_BRANCH&per_page=50" \
+            --jq '[.workflow_runs[] | select(.status != "completed" or .conclusion == "success")][0].head_sha // ""')
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Last Compile Release Candidate build on $TARGET_BRANCH: ${sha:-none}"
+
       - name: Check for a release candidate
         id: rc
-        if: steps.plan.outputs.build == 'true'
         env:
           UPSTREAM_REF: upstream/${{ env.UPSTREAM_BRANCH }}
           START: ${{ steps.merge.outputs.base }}
+          LAST_RC_SHA: ${{ steps.last.outputs.sha }}
           FORCE_RC: ${{ inputs.force_rc || false }}
           RC_NOTES: ${{ runner.temp }}/rc-notes.md
         run: bash .github/scripts/rc-check.sh
 
-      # GITHUB_TOKEN creates the prerelease, so release.yml does not run
-      # for it; the firmware built above is attached instead.
-      - name: Publish release candidate
+      # Builds the release candidate with your own workflow. A run started
+      # with GITHUB_TOKEN may start another through workflow_dispatch.
+      - name: Start Compile Release Candidate
         if: steps.rc.outputs.due == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ runner.temp }}/rc-notes.md
+          COUNT: ${{ steps.rc.outputs.count }}
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^version = //p' platformio.ini | head -n 1)
-          sha=$(git rev-parse --short=7 HEAD)
-          tag="v${version}-rc.$(date -u +%Y%m%d%H%M)"
-          asset="crosspoint-${version}-rc-${sha}-picco.bin"
-          cp ".pio/build/$PIO_ENV/firmware.bin" "$asset"
-          gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" --prerelease \
-            --target "$(git rev-parse HEAD)" \
-            --title "Picco ${version} RC ${sha}" \
-            --notes-file "$NOTES"
-          echo "### Published $tag" >> "$GITHUB_STEP_SUMMARY"
+          git fetch --quiet origin "$TARGET_BRANCH"
+          version=$(git show "origin/$TARGET_BRANCH:platformio.ini" | sed -n 's/^version = //p' | head -n 1)
+          sha=$(git rev-parse --short=7 "origin/$TARGET_BRANCH")
+          name="${version}-upstream-${COUNT}-${sha}"
+          gh workflow run release_candidate.yml --repo "$GITHUB_REPOSITORY" \
+            --ref "$TARGET_BRANCH" -f release_name="$name"
+          {
+            echo "### Started Compile Release Candidate: \`$name\`"
+            echo
+            cat "$NOTES"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report a failed sync
         if: failure()
@@ -185,7 +205,7 @@ jobs:
           branch=upstream-sync/failed
           if [ "$PUSHED" = true ]; then
             MERGED=
-            status="The merge reached \`$TARGET_BRANCH\`, but publishing the release candidate failed."
+            status="The merge reached \`$TARGET_BRANCH\`, but starting the release candidate build failed."
           else
             status="The upstream sync failed, so \`$TARGET_BRANCH\` was not changed."
             if [ -n "$MERGED" ]; then

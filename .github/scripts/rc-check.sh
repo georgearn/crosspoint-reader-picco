@@ -2,13 +2,14 @@
 # Decide whether upstream has brought enough changes for a new Picco
 # release candidate, and write its release notes.
 #
-# Counts every upstream (non-merge) commit that is not in the last
-# automatic RC tag, text and translation changes included.
-# Without an earlier RC tag, counting starts at the commit given in
-# START (the branch before this sync).
+# Counts every upstream (non-merge) commit, text and translation changes
+# included, that is not in the commit the last release candidate was
+# built from: LAST_RC_SHA (the last Compile Release Candidate build on
+# develop), else the last v*-rc.* tag, else START (the branch before
+# this sync).
 #
-# Env: UPSTREAM_REF, START, RC_THRESHOLD, FORCE_RC, RC_NOTES,
-#      GITHUB_OUTPUT.
+# Env: UPSTREAM_REF, START, LAST_RC_SHA, RC_THRESHOLD, FORCE_RC,
+#      RC_NOTES, GITHUB_OUTPUT.
 set -euo pipefail
 
 : "${UPSTREAM_REF:?}" "${START:?}"
@@ -16,8 +17,14 @@ threshold=${RC_THRESHOLD:-5}
 notes=${RC_NOTES:-rc-notes.md}
 out=${GITHUB_OUTPUT:-/dev/null}
 
-last=$(git tag --list 'v*-rc.*' --sort=-creatordate | head -n 1)
-since=${last:-$START}
+last=""
+if [ -n "${LAST_RC_SHA:-}" ] && git cat-file -e "$LAST_RC_SHA^{commit}" 2>/dev/null; then
+  last=${LAST_RC_SHA:0:7}
+  since=$LAST_RC_SHA
+else
+  last=$(git tag --list 'v*-rc.*' --sort=-creatordate | head -n 1)
+  since=${last:-$START}
+fi
 log=$(git log --no-merges --format='%h%x09%s' "$UPSTREAM_REF" "^$since")
 count=0
 [ -z "$log" ] || count=$(printf '%s\n' "$log" | wc -l)
@@ -45,14 +52,14 @@ rest=$(printf '%s\n' "$log" | grep -viE "$formats" || true)
 dev=$(printf '%s\n' "$rest" | grep -iE "$picco" || true)
 other=$(printf '%s\n' "$rest" | grep -viE "$picco" || true)
 {
-  echo "Automatic release candidate for the Picco, built from \`develop\`"
-  echo "after merging upstream. $count upstream change(s) since"
+  echo "Release candidate for the Picco, built from \`develop\` by"
+  echo "Compile Release Candidate after merging upstream. $count upstream"
+  echo "change(s) since"
   if [ -n "$last" ]; then echo "the last candidate, \`$last\`."; else echo "the previous sync."; fi
   echo
   section "Reading and formats" "$fmt"
   section "Picco and performance" "$dev"
   section "Other" "$other"
-  echo "Flash it with the stock web flasher's OTA update mode, or"
-  echo "\`pio run -e picco -t upload\`. Test it on the device before"
+  echo "The firmware is the run's artifact. Test it on the device before"
   echo "promoting it to a release."
 } > "$notes"
