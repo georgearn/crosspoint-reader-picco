@@ -72,8 +72,8 @@ name until a book has been opened once.
 - Book caches live in `/.crosspoint/epub_<hash>_<size>_<mtime>/` (upstream 2.1.x): replacing a book file outside the
   firmware selects a fresh cache. Use Clear Reading Cache in the reader settings to remove old ones; do not delete
   `/.crosspoint`, which also holds bookmarks, clippings and settings.
-- CI and release workflows build **only Picco** (`picco` / `picco-gh_release` / `picco-gh_release_rc`) instead of every
-  supported device.
+- CI and the release candidate workflow build **only Picco** instead of every supported device. The workflows this
+  fork never uses (published-release builds, SD card font publishing, pull request firmware links) are deleted.
 - Host unit tests for the FB2 converter in [test/fb2](test/fb2).
 
 ## Getting firmware for the Picco
@@ -133,7 +133,7 @@ git merge upstream/develop
 ```
 
 Files most likely to conflict are the ones this fork changes on purpose: `.github/workflows/release_candidate.yml`,
-`ci.yml` and `release.yml` (Picco-only matrices), and `lib/Txt/TxtToHtml.cpp` (the FB2 cache version tag). Keep upstream's
+`ci.yml` (Picco-only matrix), and `lib/Txt/TxtToHtml.cpp` (the FB2 cache version tag). Keep upstream's
 version of each and re-apply the Picco-only matrix or the FB2 tag line. After a merge, run
 `python3 scripts/gen_i18n.py` to check that no Russian strings are missing.
 
