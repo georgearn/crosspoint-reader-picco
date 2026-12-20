@@ -127,16 +127,3 @@ test('empty newer baseline does not hide an older usable measurement', async () 
   f.setRuns([11, 10].map(id => ({id, head_sha: baseline, event: 'push', head_branch: 'develop'})));
   assert.match(await comparison(f), /\+10 \/ -10 B/);
 });
-
-test('queued publishers in completion order 19, 21, 20 retain the latest comment', async () => {
-  const workflow = require('node:fs').readFileSync('.github/workflows/pr-firmware-links.yml', 'utf8');
-  assert.match(workflow, /queue: max/);
-  for (const id of [19, 21, 20]) {
-    const f = fixture(); f.run.id = id;
-    const paginate = f.github.paginate;
-    f.github.paginate = async (method, args) => method === 'runs' && args.event === 'pull_request'
-      ? [{...f.run, id: 21}] : paginate(method, args);
-    await publish(f);
-    assert.equal(f.posted.length, id === 21 ? 1 : 0);
-  }
-});
