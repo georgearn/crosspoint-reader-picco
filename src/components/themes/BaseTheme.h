@@ -331,5 +331,5 @@ class BaseTheme {
 
   // Unplugged, charging, or plugged in with a full battery (charger finished).
   enum class BatteryPower : uint8_t { OnBattery, Charging, Full };
-  BatteryPower batteryPower(uint16_t percentage) const;
+  static BatteryPower batteryPower(uint16_t percentage);
 };

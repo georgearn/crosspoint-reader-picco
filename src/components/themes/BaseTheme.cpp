@@ -87,7 +87,7 @@ void BaseTheme::drawBatteryCheck(const GfxRenderer& renderer, int x, int y) {
   renderer.drawLine(x + 2, y + 6, x + 6, y + 2, false);
 }
 
-BaseTheme::BatteryPower BaseTheme::batteryPower(const uint16_t percentage) const {
+BaseTheme::BatteryPower BaseTheme::batteryPower(const uint16_t percentage) {
   if (!gpio.isUsbConnected()) return BatteryPower::OnBattery;
   if (gpio.isBatteryCharging()) return BatteryPower::Charging;
   // Cable in, charger idle: full only near the top; a low battery that is not
