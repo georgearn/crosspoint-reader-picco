@@ -79,8 +79,25 @@ void BaseTheme::drawBatteryLightningBolt(const GfxRenderer& renderer, int boltX,
   renderer.drawLine(boltX + 1, boltY + 7, boltX + 2, boltY + 7, false);
 }
 
+void BaseTheme::drawBatteryCheck(const GfxRenderer& renderer, int x, int y) {
+  // Check mark (white on the solid fill), same footprint as the bolt
+  renderer.drawLine(x + 1, y + 4, x + 2, y + 5, false);
+  renderer.drawLine(x + 2, y + 5, x + 6, y + 1, false);
+  renderer.drawLine(x + 1, y + 5, x + 2, y + 6, false);
+  renderer.drawLine(x + 2, y + 6, x + 6, y + 2, false);
+}
+
+BaseTheme::BatteryPower BaseTheme::batteryPower(const uint16_t percentage) const {
+  if (!gpio.isUsbConnected()) return BatteryPower::OnBattery;
+  if (gpio.isBatteryCharging()) return BatteryPower::Charging;
+  // Cable in, charger idle: full only near the top; a low battery that is not
+  // charging (input limited, thermal pause) gets no indicator.
+  return percentage >= 95 ? BatteryPower::Full : BatteryPower::OnBattery;
+}
+
 void BaseTheme::fillBatteryIcon(const GfxRenderer& renderer, Rect rect, uint16_t percentage) const {
-  const bool charging = gpio.isUsbConnected();
+  const BatteryPower power = batteryPower(percentage);
+  const bool charging = power == BatteryPower::Charging;
 
   const int maxFillWidth = rect.width - 5;
   const int fillHeight = rect.height - 4;
@@ -103,6 +120,8 @@ void BaseTheme::fillBatteryIcon(const GfxRenderer& renderer, Rect rect, uint16_t
 
   if (charging) {
     drawBatteryLightningBolt(renderer, rect.x + 4, rect.y + 2);
+  } else if (power == BatteryPower::Full) {
+    drawBatteryCheck(renderer, rect.x + 4, rect.y + 2);
   }
 }
 
@@ -338,7 +357,7 @@ void BaseTheme::applyHeaderStatus(const GfxRenderer& renderer, freeink::ui::Head
   status.showBattery = true;
   const uint16_t percentage = powerManager.getBatteryPercentage();
   status.battery.percent = static_cast<uint8_t>(percentage > 100 ? 100 : percentage);
-  status.battery.charging = gpio.isUsbConnected();
+  status.battery.charging = batteryPower(percentage) == BatteryPower::Charging;
   // Static label buffers: headers draw on the single render task, and the
   // strings only need to outlive the fui::header() call that consumes them.
   static char percentText[8];

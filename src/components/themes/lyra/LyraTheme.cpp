@@ -68,12 +68,16 @@ const uint8_t* iconForName(UIIcon icon) {
 const uint8_t* LyraTheme::menuIconBitmap(const UIIcon icon) { return iconForName(icon); }
 
 void LyraTheme::fillBatteryIcon(const GfxRenderer& renderer, Rect rect, uint16_t percentage) const {
-  const bool charging = gpio.isUsbConnected();
+  const BatteryPower power = batteryPower(percentage);
 
-  if (charging) {
-    // Solid fill when charging so lightning bolt is visible
+  if (power != BatteryPower::OnBattery) {
+    // Solid fill so the bolt or check mark is visible
     renderer.fillRect(rect.x + 2, rect.y + 2, rect.width - 5, rect.height - 4);
-    drawBatteryLightningBolt(renderer, rect.x + 4, rect.y + 2);
+    if (power == BatteryPower::Charging) {
+      drawBatteryLightningBolt(renderer, rect.x + 4, rect.y + 2);
+    } else {
+      drawBatteryCheck(renderer, rect.x + 4, rect.y + 2);
+    }
   } else {
     if (percentage > 10) {
       renderer.fillRect(rect.x + 2, rect.y + 2, 3, rect.height - 4);

@@ -327,4 +327,9 @@ class BaseTheme {
   static constexpr int batteryPercentSpacing = 4;
   static void drawBatteryOutline(const GfxRenderer& renderer, int x, int y, int battWidth, int rectHeight);
   static void drawBatteryLightningBolt(const GfxRenderer& renderer, int boltX, int boltY);
+  static void drawBatteryCheck(const GfxRenderer& renderer, int x, int y);
+
+  // Unplugged, charging, or plugged in with a full battery (charger finished).
+  enum class BatteryPower : uint8_t { OnBattery, Charging, Full };
+  BatteryPower batteryPower(uint16_t percentage) const;
 };
