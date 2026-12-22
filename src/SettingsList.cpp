@@ -3,6 +3,8 @@
 #include <array>
 #include <utility>
 
+#include "SettingLabels.h"
+
 void forEachBaseSetting(SettingVisitor visit, void* context) {
   // Load and save walk this list, so every condition here must be fixed before
   // settings load. Runtime probes belong in isHiddenOnDevice().
@@ -87,20 +89,16 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
                            CrossPointSettings::WORD_SPACING_STEP},
                           "wordSpacing", StrId::STR_CAT_READER)
            .withTextSettings());
-  emit(SettingInfo::Enum(StrId::STR_CHARACTER_SPACING, &CrossPointSettings::characterSpacing,
-                         {StrId::STR_SPACING_MINUS_2, StrId::STR_SPACING_MINUS_1, StrId::STR_SPACING_ZERO,
-                          StrId::STR_SPACING_PLUS_1, StrId::STR_SPACING_PLUS_2},
-                         "characterSpacing", StrId::STR_CAT_READER)
+  emit(SettingInfo::StaticEnum(StrId::STR_CHARACTER_SPACING, &CrossPointSettings::characterSpacing,
+                               CHARACTER_SPACING_IDS, "characterSpacing", StrId::STR_CAT_READER)
            .withTextSettings());
   emit(SettingInfo::Value(StrId::STR_SCREEN_MARGIN, &CrossPointSettings::screenMargin,
                           {CrossPointSettings::SCREEN_MARGIN_MIN, CrossPointSettings::SCREEN_MARGIN_MAX,
                            CrossPointSettings::SCREEN_MARGIN_STEP},
                           "screenMargin", StrId::STR_CAT_READER)
            .withTextSettings());
-  emit(SettingInfo::Enum(StrId::STR_PARA_ALIGNMENT, &CrossPointSettings::paragraphAlignment,
-                         {StrId::STR_JUSTIFY, StrId::STR_ALIGN_LEFT, StrId::STR_CENTER, StrId::STR_ALIGN_RIGHT,
-                          StrId::STR_BOOK_S_STYLE},
-                         "paragraphAlignment", StrId::STR_CAT_READER)
+  emit(SettingInfo::StaticEnum(StrId::STR_PARA_ALIGNMENT, &CrossPointSettings::paragraphAlignment, ALIGNMENT_IDS,
+                               "paragraphAlignment", StrId::STR_CAT_READER)
            .withTextSettings());
   emit(SettingInfo::Toggle(StrId::STR_EMBEDDED_STYLE, &CrossPointSettings::embeddedStyle, "embeddedStyle",
                            StrId::STR_CAT_READER)
@@ -117,10 +115,8 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
   emit(SettingInfo::Toggle(StrId::STR_HYPHENATION, &CrossPointSettings::hyphenationEnabled, "hyphenationEnabled",
                            StrId::STR_CAT_READER)
            .withTextSettings());
-  emit(SettingInfo::Enum(
-      StrId::STR_ORIENTATION, &CrossPointSettings::orientation,
-      {StrId::STR_PORTRAIT, StrId::STR_LANDSCAPE_CW, StrId::STR_ORIENTATION_INVERTED, StrId::STR_LANDSCAPE_CCW},
-      "orientation", StrId::STR_CAT_READER));
+  emit(SettingInfo::StaticEnum(StrId::STR_ORIENTATION, &CrossPointSettings::orientation, ORIENTATION_IDS, "orientation",
+                               StrId::STR_CAT_READER));
   emit(SettingInfo::Toggle(StrId::STR_EXTRA_SPACING, &CrossPointSettings::extraParagraphSpacing,
                            "extraParagraphSpacing", StrId::STR_CAT_READER)
            .withTextSettings());
