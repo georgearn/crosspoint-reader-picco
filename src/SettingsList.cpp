@@ -191,12 +191,15 @@ constexpr SettingDef SETTINGS_TABLE[] = {
 #endif
     toggle(StrId::STR_FOCUS_READING, &S::focusReadingEnabled, "focusReadingEnabled", StrId::STR_CAT_READER,
            TEXT_SETTINGS),
+    toggle(StrId::STR_READING_GUIDELINES, &S::readingGuidelinesEnabled, "readingGuidelinesEnabled",
+           StrId::STR_CAT_READER, TEXT_SETTINGS),
     toggle(StrId::STR_HYPHENATION, &S::hyphenationEnabled, "hyphenationEnabled", StrId::STR_CAT_READER, TEXT_SETTINGS),
     choice(StrId::STR_ORIENTATION, &S::orientation, ORIENTATION_IDS, "orientation", StrId::STR_CAT_READER),
     toggle(StrId::STR_EXTRA_SPACING, &S::extraParagraphSpacing, "extraParagraphSpacing", StrId::STR_CAT_READER,
            TEXT_SETTINGS),
-    value(StrId::STR_PARAGRAPH_INDENTATION, &S::paragraphIndentSpaces, {0, 5, 1}, "paragraphIndentSpaces",
-          StrId::STR_CAT_READER, TEXT_SETTINGS),
+    // UI callers replace this entry with buildParagraphIndentSetting(); CrossPointSettings saves it manually.
+    choice(StrId::STR_PARAGRAPH_INDENTATION, nullptr, {}, "paragraphIndentSpaces", StrId::STR_CAT_READER,
+           TEXT_SETTINGS),
     toggle(StrId::STR_TEXT_AA, &S::textAntiAliasing, "textAntiAliasing", StrId::STR_CAT_READER, TEXT_SETTINGS),
     choice(StrId::STR_IMAGES, &S::imageRendering,
            LABELS<StrId::STR_IMAGES_DISPLAY, StrId::STR_IMAGES_PLACEHOLDER, StrId::STR_IMAGES_SUPPRESS,
@@ -420,8 +423,11 @@ constexpr SettingDef SETTINGS_TABLE[] = {
 constexpr bool rowsAreValid() {
   for (const SettingDef& d : SETTINGS_TABLE) {
     if (d.source == Source::Builder) continue;
-    // The font size row is a placeholder without a field.
-    if (d.source == Source::Field && !d.access.field && d.nameId != StrId::STR_FONT_SIZE) return false;
+    // Placeholder rows replaced in forEachSetting() have no field.
+    if (d.source == Source::Field && !d.access.field && d.nameId != StrId::STR_FONT_SIZE &&
+        d.nameId != StrId::STR_PARAGRAPH_INDENTATION) {
+      return false;
+    }
     for (const SettingDef* other = SETTINGS_TABLE; other != &d; ++other) {
       if (other->key && std::string_view(other->key) == d.key) return false;
     }
